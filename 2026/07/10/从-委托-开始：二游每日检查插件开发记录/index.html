@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>从 /委托 开始：二游每日检查插件开发记录 | tianyingtl</title><meta name="author" content="tianying"><meta name="copyright" content="tianying"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="一开始，这个插件只有一个很朴素的目标：在 QQ 里输入 &#x2F;委托，看一眼今天的星铁每日实训有没有做。 听上去像是一件十分钟就能结束的事。实际做下来，它慢慢长成了一个会查四个游戏、会显示体力、会在群里提醒、还得处理两套账号体系的小东西。项目名是 astrbot_eryou_daily，目前跑在 AstrBot 上。 起点：不要把“提醒”做成催命符最初的命令很简单： 12&#x2F;委托&#x2F;委托绑定 星铁  先绑定">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 &#x2F;委托 开始：二游每日检查插件开发记录">
+<meta property="og:url" content="http://example.com/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/index.html">
+<meta property="og:site_name" content="tianyingtl">
+<meta property="og:description" content="一开始，这个插件只有一个很朴素的目标：在 QQ 里输入 &#x2F;委托，看一眼今天的星铁每日实训有没有做。 听上去像是一件十分钟就能结束的事。实际做下来，它慢慢长成了一个会查四个游戏、会显示体力、会在群里提醒、还得处理两套账号体系的小东西。项目名是 astrbot_eryou_daily，目前跑在 AstrBot 上。 起点：不要把“提醒”做成催命符最初的命令很简单： 12&#x2F;委托&#x2F;委托绑定 星铁  先绑定">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/10.jpg">
+<meta property="article:published_time" content="2026-07-10T09:57:08.000Z">
+<meta property="article:modified_time" content="2026-07-10T09:58:37.197Z">
+<meta property="article:author" content="tianying">
+<meta property="article:tag" content="astrbot">
+<meta property="article:tag" content="code">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/10.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "从 /委托 开始：二游每日检查插件开发记录",
+  "url": "http://example.com/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/",
+  "image": "https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/10.jpg",
+  "datePublished": "2026-07-10T09:57:08.000Z",
+  "dateModified": "2026-07-10T09:58:37.197Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "tianying",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://avatars.githubusercontent.com/u/172842598?v=4"><link rel="canonical" href="http://example.com/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.5-b1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
+    (() => {
+
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+
+
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+
+
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+
+
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '从 /委托 开始：二游每日检查插件开发记录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(https://raw.githubusercontent.com/tianyingtl/blog-images/main/recovered/e7d9d4198618367a2ae01ff068738bd4b31ce53f.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/u/172842598?v=4" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">8</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 棣栭〉</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 鏃跺厜妗ｆ</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 鏍囩</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 鍒嗙被</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 鍙嬮摼</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 鍏充簬</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/10.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://avatars.githubusercontent.com/u/172842598?v=4" alt="Logo"><span class="site-name">tianyingtl</span></a><a class="nav-page-title" href="/"><span class="site-name">从 /委托 开始：二游每日检查插件开发记录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 棣栭〉</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 鏃跺厜妗ｆ</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 鏍囩</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 鍒嗙被</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 鍙嬮摼</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 鍏充簬</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">从 /委托 开始：二游每日检查插件开发记录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-07-10T09:57:08.000Z" title="发表于 2026-07-10 17:57:08">2026-07-10</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-07-10T09:58:37.197Z" title="更新于 2026-07-10 17:58:37">2026-07-10</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>一开始，这个插件只有一个很朴素的目标：在 QQ 里输入 <code>/委托</code>，看一眼今天的星铁每日实训有没有做。</p>
+<p>听上去像是一件十分钟就能结束的事。实际做下来，它慢慢长成了一个会查四个游戏、会显示体力、会在群里提醒、还得处理两套账号体系的小东西。项目名是 <a target="_blank" rel="noopener" href="https://github.com/tianyingtl/astrbot_eryou_daily">astrbot_eryou_daily</a>，目前跑在 AstrBot 上。</p>
+<h2 id="起点：不要把“提醒”做成催命符"><a href="#起点：不要把“提醒”做成催命符" class="headerlink" title="起点：不要把“提醒”做成催命符"></a>起点：不要把“提醒”做成催命符</h2><p>最初的命令很简单：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">/委托</span><br><span class="line">/委托绑定 星铁</span><br></pre></td></tr></table></figure>
+
+<p>先绑定，再查每日。真正麻烦的是绑定不能让用户在群里贴 Cookie，也不能要求每个人去翻浏览器开发者工具。后来改成米游社扫码：群里触发时只回一句已私聊，二维码和确认步骤放在私聊里。这样群聊不会突然变成“谁把登录凭证发出来了”的事故现场。</p>
+<p>提醒功能也是后来才加的。格式定为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/委托设置 星铁 20:00</span><br></pre></td></tr></table></figure>
+
+<p>时间到了、每日还没完成，机器人就在设置过的群里 at 对应用户。这里踩过一个很经典的小坑：晚上设置 <code>00:00</code>，旧逻辑发现“现在已经晚于零点”，就立刻提醒。逻辑没错，体验很怪。现在的规则是：当天提醒时间已经过去，新提醒从明天开始，至少不会刚输完命令就被自己吓一跳。</p>
+<h2 id="从一个游戏变成四个游戏"><a href="#从一个游戏变成四个游戏" class="headerlink" title="从一个游戏变成四个游戏"></a>从一个游戏变成四个游戏</h2><p>星铁跑通后，原神和绝区零可以共用米游社登录态，于是插件开始支持：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">/委托 星铁</span><br><span class="line">/委托 原神</span><br><span class="line">/委托 绝区零</span><br></pre></td></tr></table></figure>
+
+<p>后来又加了异环。它是这次开发里最不一样的一段，因为异环不走米游社，而是塔吉多账号体系。绑定、token 刷新、角色选择都得单独处理；尤其一个账号可能有多个角色，默认拿第一个看似省事，实际上很容易查到不常玩的号，然后出现“我明明没做每日，为什么它说 100&#x2F;100”的名场面。</p>
+<p>所以异环后来支持指定 UID：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/委托绑定 异环 116771663</span><br></pre></td></tr></table></figure>
+
+<p>绑定的角色和接口返回的角色会对照处理。异环的每日看活跃度，周日还会额外检查都市活力有没有清完。该提醒的时候提醒，别把“本性像素满了”误当成“今天可以下线”。</p>
+<h2 id="不只是查每日"><a href="#不只是查每日" class="headerlink" title="不只是查每日"></a>不只是查每日</h2><p>既然每次都要请求实时数据，顺手把体力也带出来比较合理。现在不同游戏显示的内容不完全相同：</p>
+<table>
+<thead>
+<tr>
+<th>游戏</th>
+<th>每日状态</th>
+<th>资源信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>崩坏：星穹铁道</td>
+<td>每日实训</td>
+<td>开拓力、后备开拓力</td>
+</tr>
+<tr>
+<td>原神</td>
+<td>委托与奖励</td>
+<td>原粹树脂</td>
+</tr>
+<tr>
+<td>绝区零</td>
+<td>今日活跃</td>
+<td>电量</td>
+</tr>
+<tr>
+<td>异环</td>
+<td>活跃度</td>
+<td>本性像素、都市活力</td>
+</tr>
+</tbody></table>
+<p>这张表看起来很整齐，但接口本身并不整齐。不同游戏的字段命名、鉴权方式和“每日完成”的定义都不一样。把输出统一成同一种语气，比把四套数据塞进同一套模板更重要。</p>
+<h2 id="两个比功能更重要的修复"><a href="#两个比功能更重要的修复" class="headerlink" title="两个比功能更重要的修复"></a>两个比功能更重要的修复</h2><p>第一个是数据存放位置。早期绑定信息放在插件目录的 <code>data/bindings.json</code> 里，重装插件时目录被删，绑定也跟着蒸发。后来改成用户目录下的持久文件，并在旧文件还存在时自动迁移。插件可以重装，没必要让所有人重新走一遍绑定流程。</p>
+<p>第二个是塔吉多的 HTTP 402。它并不代表塔吉多客户端坏了，更像插件保存的登录态被网关拒绝。一次排查后发现，协议版本落后，401&#x2F;402&#x2F;403 也没有自动刷新 token。现在遇到这些状态会尝试刷新一次并重试；还是不行才提示重新绑定。把“HTTP 402”直接扔给用户，基本等于让用户和一堵状态码的墙面面相觑。</p>
+<h2 id="砍掉的东西也算进展"><a href="#砍掉的东西也算进展" class="headerlink" title="砍掉的东西也算进展"></a>砍掉的东西也算进展</h2><p>派遣检测曾经出现在最早的设想里，后来删掉了。原因很简单：接口能稳定拿到的不是派遣状态，做一个看似存在、实际不可靠的功能，只会让命令列表变长，让结果变得可疑。</p>
+<p>这大概是做这种小插件时最实用的一条经验：不是每个看起来能加的功能都值得留下。用户需要的是一句可信的“今天还没做”，不是一份内容很多但没人敢信的游戏日报。</p>
+<h2 id="现在的样子"><a href="#现在的样子" class="headerlink" title="现在的样子"></a>现在的样子</h2><p>插件目前支持四款游戏的绑定、单独查询和群内提醒，也提供白名单、黑名单等 WebUI 配置。README 和更新日志单独维护，仓库还放了一个只包含本插件的 AstrBot 插件源，方便服务器侧直接更新。</p>
+<p>之后如果要继续扩展，重点不会是再往 <code>/委托</code> 后面塞一串游戏名，而是把不同账号体系、不同每日逻辑和错误提示继续理顺。毕竟每天上线时，机器人只要准确地告诉你“这一关还没过”，就已经完成任务了。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://example.com">tianying</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://example.com/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/">http://example.com/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://example.com" target="_blank">tianyingtl</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/code/">code</a><a class="post-meta__tags" href="/tags/astrbot/">astrbot</a></div><div class="post-share"><div class="social-share" data-image="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/10.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/06/20/campus-db-design/" title="校园活动与场地预约管理系统数据库设计复盘"><img class="cover" src="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/13.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">校园活动与场地预约管理系统数据库设计复盘</div></div><div class="info-2"><div class="info-item-1">这次数据库课程项目我做的是一个“校园活动与场地预约管理系统”。一开始选题的时候，我没有选那种只有商品、订单、用户的简单场景，而是想找一个业务链更完整、表之间关系更自然的题目。校园活动这个场景刚好比较合适：一个活动会牵涉组织负责人、学生、场地、设备、审批、报名和通知，既能做出前端原型，也能在数据库里体现比较完整的关系设计。 业务场景这个系统解决的是校园活动管理中比较常见的问题：社团或组织想办活动，需要先提交活动申请，然后预约场地、借用设备，等待管理员或场地管理员审批。活动通过审批后，学生才能报名参加。整个过程如果只靠微信群或表格，很容易出现信息分散、重复预约、场地冲突、库存不清楚、审批状态难追踪等问题。 所以数据库设计的目标不是单纯“多建几张表”，而是把这些业务状态沉淀下来，让每一步操作都能被查询、追踪和验证。 核心实体设计最终我设计了 14 张核心表：  department：院系表，记录用户所属院系。 app_user：用户表，统一管理学生、组织负责人、场地管理员和管理员。 organization：组织表，表示社团、委员会或课程小组。 organization_member：...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/u/172842598?v=4" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">tianying</div><div class="author-info-description">csaual </div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">8</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/tianyingtl"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/tianyingtl" target="_blank" title="Github"><i class="fab fa-github" style="color: #hdhfbb;"></i></a><a class="social-icon" href="mailto:1784347607@qq.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #000000;"></i></a><a class="social-icon" href="https://space.bilibili.com/275546893" target="_blank" title="Bilibili"><i class="fab fa-bilibili"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%B7%E7%82%B9%EF%BC%9A%E4%B8%8D%E8%A6%81%E6%8A%8A%E2%80%9C%E6%8F%90%E9%86%92%E2%80%9D%E5%81%9A%E6%88%90%E5%82%AC%E5%91%BD%E7%AC%A6"><span class="toc-number">1.</span> <span class="toc-text">起点：不要把“提醒”做成催命符</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E4%B8%80%E4%B8%AA%E6%B8%B8%E6%88%8F%E5%8F%98%E6%88%90%E5%9B%9B%E4%B8%AA%E6%B8%B8%E6%88%8F"><span class="toc-number">2.</span> <span class="toc-text">从一个游戏变成四个游戏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%9F%A5%E6%AF%8F%E6%97%A5"><span class="toc-number">3.</span> <span class="toc-text">不只是查每日</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E4%B8%AA%E6%AF%94%E5%8A%9F%E8%83%BD%E6%9B%B4%E9%87%8D%E8%A6%81%E7%9A%84%E4%BF%AE%E5%A4%8D"><span class="toc-number">4.</span> <span class="toc-text">两个比功能更重要的修复</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A0%8D%E6%8E%89%E7%9A%84%E4%B8%9C%E8%A5%BF%E4%B9%9F%E7%AE%97%E8%BF%9B%E5%B1%95"><span class="toc-number">5.</span> <span class="toc-text">砍掉的东西也算进展</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%B0%E5%9C%A8%E7%9A%84%E6%A0%B7%E5%AD%90"><span class="toc-number">6.</span> <span class="toc-text">现在的样子</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/" title="从 /委托 开始：二游每日检查插件开发记录"><img src="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/10.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="从 /委托 开始：二游每日检查插件开发记录"/></a><div class="content"><a class="title" href="/2026/07/10/%E4%BB%8E-%E5%A7%94%E6%89%98-%E5%BC%80%E5%A7%8B%EF%BC%9A%E4%BA%8C%E6%B8%B8%E6%AF%8F%E6%97%A5%E6%A3%80%E6%9F%A5%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%B0%E5%BD%95/" title="从 /委托 开始：二游每日检查插件开发记录">从 /委托 开始：二游每日检查插件开发记录</a><time datetime="2026-07-10T09:57:08.000Z" title="发表于 2026-07-10 17:57:08">2026-07-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/06/20/campus-db-design/" title="校园活动与场地预约管理系统数据库设计复盘"><img src="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/13.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="校园活动与场地预约管理系统数据库设计复盘"/></a><div class="content"><a class="title" href="/2026/06/20/campus-db-design/" title="校园活动与场地预约管理系统数据库设计复盘">校园活动与场地预约管理系统数据库设计复盘</a><time datetime="2026-06-20T12:10:00.000Z" title="发表于 2026-06-20 20:10:00">2026-06-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/06/18/%E6%95%B0%E6%8D%AE%E5%BA%93/" title="数据库"><img src="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/07.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数据库"/></a><div class="content"><a class="title" href="/2026/06/18/%E6%95%B0%E6%8D%AE%E5%BA%93/" title="数据库">数据库</a><time datetime="2026-06-18T06:22:15.000Z" title="发表于 2026-06-18 14:22:15">2026-06-18</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/05/07/jiwang/" title="jiwang"><img src="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/06.jpeg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="jiwang"/></a><div class="content"><a class="title" href="/2026/05/07/jiwang/" title="jiwang">jiwang</a><time datetime="2026-05-07T09:39:42.000Z" title="发表于 2026-05-07 17:39:42">2026-05-07</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/04/20/caozuoxitong/" title="caozuoxitong"><img src="https://raw.githubusercontent.com/tianyingtl/blog-images/main/blog-covers/05.jpeg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="caozuoxitong"/></a><div class="content"><a class="title" href="/2026/04/20/caozuoxitong/" title="caozuoxitong">caozuoxitong</a><time datetime="2026-04-20T06:22:15.000Z" title="发表于 2026-04-20 14:22:15">2026-04-20</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By tianying</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5-b1</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.5-b1"></script><script src="/js/main.js?v=5.5.5-b1"></script><div class="js-pjax"></div><link rel="stylesheet" href="/css/custom.css"><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script><script>if(!sessionStorage.getItem('visited')){Swal.fire({title:'causal鎻愮ず',text:'涓嶆寕姊瓙鍙兘鍔犺浇涓嶅嚭鏉ュ浘鐗?鍥剧墖鍔犺浇寰堟參鍝岽梠嗖?,icon:'info',confirmButtonText:'馃'});sessionStorage.setItem('visited','true');}</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
